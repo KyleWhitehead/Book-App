@@ -4,9 +4,14 @@ import logo from "../../assets/logo.png";
 import { faGear } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Book from "../Book/Book";
+import filterBooks from "../../utils/filterBooks";
 const ForYou = () => {
   const [books, setbooks] = useState([]);
   const [suggestedBooks, setSuggestedBooks] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const filteredBooks = filterBooks(books, searchTerm);
+  const filteredSuggestedBooks = filterBooks(suggestedBooks, searchTerm);
 
   useEffect(() => {
     fetch(
@@ -46,6 +51,9 @@ const ForYou = () => {
                     className="search__input"
                     placeholder="search for books"
                     type="text"
+                    aria-label="Search books"
+                    value={searchTerm}
+                    onChange={(event) => setSearchTerm(event.target.value)}
                   />
                   <div className="search__icon">
                     <svg
@@ -274,10 +282,13 @@ const ForYou = () => {
                 </div>
                 <div className="for-you__recommended--books">
                   <div className="books__grid">
-                    {books.slice(0,5).map((book) => (
+                    {filteredBooks.slice(0, 5).map((book) => (
                       <Book key={book.id} book={book} />
                     ))}
                   </div>
+                  {searchTerm.trim() && filteredBooks.length === 0 && (
+                    <p>No recommended books match your search.</p>
+                  )}
                 </div>
               </div>
               <div>
@@ -285,10 +296,13 @@ const ForYou = () => {
                 <div className="for-you__sub--title">Browse those books</div>
                 <div className="for-you__recommended--books">
                   <div className="books__grid">
-                     {suggestedBooks.slice(0,5).map((book) => (
+                    {filteredSuggestedBooks.slice(0, 5).map((book) => (
                       <Book key={book.id} book={book} />
                     ))}
                   </div>
+                  {searchTerm.trim() && filteredSuggestedBooks.length === 0 && (
+                    <p>No suggested books match your search.</p>
+                  )}
                 </div>
               </div>
             </div>

@@ -19,12 +19,15 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 
 import logo from "../../assets/logo.png";
+import { addBookToLibrary, getLibraryBooks } from "../../utils/libraryBooks";
 import "./BookPage.css";
 
 const BookPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [book, setBook] = useState(null);
+  const [isInLibrary, setIsInLibrary] = useState(false);
+  const [libraryError, setLibraryError] = useState("");
 
   useEffect(() => {
     const fetchBook = async () => {
@@ -43,6 +46,31 @@ const BookPage = () => {
 
     fetchBook();
   }, [id]);
+
+  useEffect(() => {
+    if (!book) {
+      return;
+    }
+
+    try {
+      setIsInLibrary(getLibraryBooks().some((savedBook) => savedBook.id === id));
+      setLibraryError("");
+    } catch (error) {
+      console.error("Error reading saved books:", error);
+      setLibraryError("Unable to read your library.");
+    }
+  }, [book, id]);
+
+  const handleAddToLibrary = () => {
+    try {
+      addBookToLibrary({ ...book, id });
+      setIsInLibrary(true);
+      setLibraryError("");
+    } catch (error) {
+      console.error("Error adding book to library:", error);
+      setLibraryError("Unable to add this book to your library.");
+    }
+  };
 
   if (!book) {
     return <div>Loading...</div>;
@@ -163,15 +191,21 @@ const BookPage = () => {
                   </div>
 
                   {/* LIBRARY BUTTON */}
-                  <div className="inner-book__bookmark">
+                  <button
+                    type="button"
+                    className="inner-book__bookmark"
+                    onClick={handleAddToLibrary}
+                    aria-pressed={isInLibrary}
+                  >
                     <div className="inner-book__bookmark--icon">
                       <FontAwesomeIcon icon={faBookBookmark} />
                     </div>
 
                     <div className="inner-book__bookmark--text">
-                      Add title to My Library
+                      {isInLibrary ? "Added to My Library" : "Add title to My Library"}
                     </div>
-                  </div>
+                  </button>
+                  {libraryError && <p role="alert">{libraryError}</p>}
 
                   {/* ABOUT THE BOOK */}
                   <div className="inner-book__secondary--title">

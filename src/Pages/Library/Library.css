@@ -1,0 +1,29 @@
+.library__saved-books {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.library__saved-book {
+  color: #032b41;
+}
+
+.library__saved-book img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 0.7;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.library__saved-book-title {
+  font-weight: 700;
+}
+
+.library__saved-book-author {
+  margin-top: 4px;
+  color: #394547;
+  font-size: 14px;
+}

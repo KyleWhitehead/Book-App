@@ -1,10 +1,65 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "./Library.css";
 import logo from "../../assets/logo.png";
 import { faSearch } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import filterBooks from "../../utils/filterBooks";
+import { getLibraryBooks } from "../../utils/libraryBooks";
+
+const recommendedBookIds = [
+  "18tro3gle2p",
+  "SECOND_BOOK_ID",
+  "THIRD_BOOK_ID"
+];
 
 const Library = () => {
+  const [books, setBooks] = useState([]);
+  const [savedBooks, setSavedBooks] = useState([]);
+  const [savedBooksError, setSavedBooksError] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState(null);
+const filteredBooks = filterBooks(books, searchTerm);
+const filteredSavedBooks = filterBooks(savedBooks, searchTerm);
+
+useEffect(() => {
+  try {
+    setSavedBooks(getLibraryBooks());
+  } catch (error) {
+    console.error("Error loading saved books:", error);
+    setSavedBooksError("Unable to load your saved books.");
+  }
+}, []);
+
+useEffect(() => {
+  const fetchBooks = async () => {
+    try {
+      const bookData = await Promise.all(
+        recommendedBookIds.map(async (id) => {
+          const response = await fetch(
+            `https://us-central1-summaristt.cloudfunctions.net/getBook?id=${id}`
+          );
+
+          if (!response.ok) {
+            throw new Error(`Failed to fetch book ${id}`);
+          }
+
+          return response.json();
+        })
+      );
+
+      setBooks(bookData);
+    } catch (error) {
+      console.error("Error fetching recommended books:", error);
+      setError("Unable to load recommended books.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  fetchBooks();
+}, []);
+
   return (
     <div className="id">
       <div className="wrapper">
@@ -14,7 +69,14 @@ const Library = () => {
             <div className="search__content">
               <div className="search">
                 <div className="search__input--wrapper">
-                  <input type="text" placeholder="Search..." />
+                  <input
+                    className="search__input"
+                    type="text"
+                    placeholder="Search books..."
+                    aria-label="Search books"
+                    value={searchTerm}
+                    onChange={(event) => setSearchTerm(event.target.value)}
+                  />
                   <div className="search__icon">
                     <FontAwesomeIcon icon={faSearch} />
                   </div>
@@ -197,23 +259,130 @@ const Library = () => {
         <div className="row">
           <div className="container">
             <div className="for-you__title">Saved Books</div>
-            <div className="for-you__sub--title">0 items</div>
-            <div className="finished__books--block-wrapper">
-              <div className="finished__books--title">
-                Save your favorite books!
-              </div>
-              <div className="finished__books--sub-title">
-                When you save a book it will appear here.
-              </div>
+            <div className="for-you__sub--title">
+              {savedBooks.length} {savedBooks.length === 1 ? "item" : "items"}
             </div>
+            {savedBooksError && <p role="alert">{savedBooksError}</p>}
+            {!savedBooksError && savedBooks.length === 0 && (
+              <div className="finished__books--block-wrapper">
+                <div className="finished__books--title">
+                  Save your favorite books!
+                </div>
+                <div className="finished__books--sub-title">
+                  When you save a book it will appear here.
+                </div>
+              </div>
+            )}
+            {savedBooks.length > 0 && (
+              <div className="library__saved-books">
+                {filteredSavedBooks.map((book) => (
+                  <a
+                    className="library__saved-book"
+                    href={`/book/${book.id}`}
+                    key={book.id}
+                  >
+                    {book.imageLink && (
+                      <img src={book.imageLink} alt={book.title} />
+                    )}
+                    <div className="library__saved-book-title">{book.title}</div>
+                    <div className="library__saved-book-author">{book.author}</div>
+                  </a>
+                ))}
+                {searchTerm.trim() && filteredSavedBooks.length === 0 && (
+                  <p>No saved books match your search.</p>
+                )}
+              </div>
+            )}
             <div className="for-you__title">Finished</div>
             <div className="for-you__sub--title">
-              /* This needs to be dynamic based on the number of finished books
-              */
+              {/* This needs to be dynamic based on the number of finished books
+              */}
             </div>
-            <div className="for-you__recommended--books">
+            
+<div className="for-you__recommended--books">
+  {loading && <p>Loading recommended books...</p>}
 
-            </div>
+  {error && <p>{error}</p>}
+
+  {filteredBooks.map((book) => (
+    <a
+      className="for-you__recommended--books-link"
+      href={`/book/${book.id}`}
+      key={book.id}
+    >
+      <audio src={book.audioLink} preload="none" />
+
+      <figure
+        className="book__image--wrapper"
+        style={{ marginBottom: "8px" }}
+      >
+        <img
+          className="book__image"
+          src={book.imageLink}
+          alt={book.title}
+          style={{ display: "block" }}
+        />
+      </figure>
+
+      <div className="recommended__book--title">
+        {book.title}
+      </div>
+
+      <div className="recommended__book--author">
+        {book.author}
+      </div>
+
+      <div className="recommended__book--sub-title">
+        {book.subTitle}
+      </div>
+
+      <div className="recommended__book--details-wrapper">
+
+        <div className="recommended__book--details">
+          <div className="recommended__book--details-icon">
+            <svg
+              stroke="currentColor"
+              fill="currentColor"
+              viewBox="0 0 24 24"
+              height="1em"
+              width="1em"
+            >
+              <path d="M12 2C6.486 2 2 6.486 2 12s4.486 10 10 10 10-4.486 10-10S17.514 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8z" />
+              <path d="M13 7h-2v6h6v-2h-4z" />
+            </svg>
+          </div>
+
+          <div className="recommended__book--details-text">
+            {book.totalRating} ratings
+          </div>
+        </div>
+
+        <div className="recommended__book--details">
+          <div className="recommended__book--details-icon">
+            <svg
+              stroke="currentColor"
+              fill="currentColor"
+              viewBox="0 0 1024 1024"
+              height="1em"
+              width="1em"
+            >
+              <path d="M908.1 353.1l-253.9-36.9L540.7 86.1c-3.1-6.3-8.2-11.4-14.5-14.5-15.8-7.8-35-1.3-42.9 14.5L369.8 316.2l-253.9 36.9c-7 1-13.4 4.3-18.3 9.3a32.05 32.05 0 0 0 .6 45.3l183.7 179.1-43.4 252.9a31.95 31.95 0 0 0 46.4 33.7L512 754l227.1 119.4c6.2 3.3 13.4 4.4 20.3 3.2 17.4-3 29.1-19.5 26.1-36.9l-43.4-252.9 183.7-179.1c5-4.9 8.3-11.3 9.3-18.3 2.7-17.5-9.5-33.7-27-36.3z" />
+            </svg>
+          </div>
+
+          <div className="recommended__book--details-text">
+            {book.averageRating}
+          </div>
+        </div>
+
+      </div>
+    </a>
+  ))}
+  {!loading && !error && searchTerm.trim() && filteredBooks.length === 0 && (
+    <p>No books match your search.</p>
+  )}
+</div>
+
           </div>
         </div>
       </div>
