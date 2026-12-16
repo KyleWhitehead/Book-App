@@ -1,17 +1,41 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { signOut } from "firebase/auth";
 import "./ForYou.css";
 import logo from "../../assets/logo.png";
 import { faGear } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Book from "../Book/Book";
 import filterBooks from "../../utils/filterBooks";
+import { auth } from "../../firebase/firebase";
 const ForYou = () => {
   const [books, setbooks] = useState([]);
   const [suggestedBooks, setSuggestedBooks] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [logoutError, setLogoutError] = useState("");
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const navigate = useNavigate();
 
   const filteredBooks = filterBooks(books, searchTerm);
   const filteredSuggestedBooks = filterBooks(suggestedBooks, searchTerm);
+
+  const handleLogout = async () => {
+    if (isLoggingOut) {
+      return;
+    }
+
+    setIsLoggingOut(true);
+    setLogoutError("");
+
+    try {
+      await signOut(auth);
+      navigate("/settings");
+    } catch (error) {
+      setLogoutError(`Unable to log out: ${error.message}`);
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   useEffect(() => {
     fetch(
@@ -198,7 +222,19 @@ const ForYou = () => {
                 </div>
                 <div className="sidebar__link--text">Help & Support</div>
               </div>
-              <div className="sidebar__link--wrapper">
+              <div
+                className="sidebar__link--wrapper"
+                role="button"
+                tabIndex={0}
+                aria-disabled={isLoggingOut}
+                onClick={handleLogout}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    handleLogout();
+                  }
+                }}
+              >
                 <div className="sidebar__link--line"></div>
                 <div className="sidebar__icon--wrapper">
                   <svg
@@ -218,8 +254,11 @@ const ForYou = () => {
                     <line x1="21" y1="12" x2="9" y2="12"></line>
                   </svg>
                 </div>
-                <div className="sidebar__link--text">Logout</div>
+                <div className="sidebar__link--text">
+                  {isLoggingOut ? "Logging out..." : "Logout"}
+                </div>
               </div>
+              {logoutError && <p role="alert">{logoutError}</p>}
             </div>
           </div>
         </div>

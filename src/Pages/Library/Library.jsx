@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import "./Library.css";
 import logo from "../../assets/logo.png";
-import { faSearch } from "@fortawesome/free-solid-svg-icons";
+import { faClock, faSearch, faStar } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import filterBooks from "../../utils/filterBooks";
 import { getLibraryBooks } from "../../utils/libraryBooks";
@@ -281,11 +281,40 @@ useEffect(() => {
                     href={`/book/${book.id}`}
                     key={book.id}
                   >
-                    {book.imageLink && (
-                      <img src={book.imageLink} alt={book.title} />
+                    <div className="library__saved-book-cover">
+                      <div
+                        className="library__saved-book-cover-background"
+                        aria-hidden="true"
+                      />
+                      {book.imageLink && (
+                        <img src={book.imageLink} alt={book.title} />
+                      )}
+                    </div>
+                    <div className="library__saved-book-title">
+                      {book.title}
+                    </div>
+                    <div className="library__saved-book-author">
+                      {book.author}
+                    </div>
+                    {book.subTitle && (
+                      <div className="library__saved-book-subtitle">
+                        {book.subTitle}
+                      </div>
                     )}
-                    <div className="library__saved-book-title">{book.title}</div>
-                    <div className="library__saved-book-author">{book.author}</div>
+                    <div className="library__saved-book-details">
+                      {book.duration && (
+                        <span>
+                          <FontAwesomeIcon icon={faClock} aria-hidden="true" />
+                          {book.duration}
+                        </span>
+                      )}
+                      {book.averageRating != null && (
+                        <span>
+                          <FontAwesomeIcon icon={faStar} aria-hidden="true" />
+                          {book.averageRating}
+                        </span>
+                      )}
+                    </div>
                   </a>
                 ))}
                 {searchTerm.trim() && filteredSavedBooks.length === 0 && (
