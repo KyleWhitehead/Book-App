@@ -7,3 +7,19 @@
 body{
     font-family: Arial, Helvetica, sans-serif;
 }
+
+.sidebar .sidebar__icon--wrapper {
+    display: flex;
+    flex: 0 0 24px;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin-right: 8px;
+}
+
+.sidebar .sidebar__icon--wrapper svg,
+.sidebar .sidebar__icon--wrapper .svg-inline--fa {
+    width: 24px;
+    height: 24px;
+}

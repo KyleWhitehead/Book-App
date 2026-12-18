@@ -110,6 +110,7 @@ const ForYou = () => {
           <div className="sidebar__wrapper">
             <div className="sidebar__top">
               <a className="sidebar__link--wrapper" href="/for-you">
+                <div className="sidebar__link--line"></div>
                 <div className="sidebar__icon--wrapper">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -202,7 +203,7 @@ const ForYou = () => {
               </a>
               <div className="sidebar__link--wrapper sidebar__link--not-allowed">
                 <div className="sidebar__link--line"></div>
-                <div className="sidebar__link--wrapper">
+                <div className="sidebar__icon--wrapper">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     width="24"

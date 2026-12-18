@@ -12,6 +12,8 @@ import { auth } from "../../firebase/firebase";
 const Settings = () => {
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [user, setUser] = useState(auth.currentUser);
+  const subscriptionPlan = user?.subscriptionPlan || "Basic";
+  const canUpgrade = subscriptionPlan.toLowerCase() === "basic";
 
   useEffect(() => onAuthStateChanged(auth, setUser), []);
 
@@ -103,8 +105,12 @@ const Settings = () => {
               <>
                 <div className="setting__content">
                   <div className="settings__sub--title">Your Subscription Plan</div>
-                  <div className="settings__text">{user.subscriptionPlan || "Basic"}</div>
-                  <button className="btn settings__upgrade">Upgrade Plan</button>
+                  <div className="settings__text">{subscriptionPlan}</div>
+                  {canUpgrade && (
+                    <button className="btn settings__upgrade">
+                      Upgrade To Premium
+                    </button>
+                  )}
                 </div>
                 <div className="setting__content">
                   <div className="settings__sub--title">Email</div>
