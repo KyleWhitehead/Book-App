@@ -113,9 +113,16 @@
 .audio__controls--btn-play
  {
     background-color: #fff;
-    width: 40px;
-    height: 40px;
+    width: auto;
+    min-width: 104px;
+    height: 44px;
+    padding: 0 16px;
+    gap: 8px;
+    border-radius: 22px;
     color: black;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 .audio__progress--wrapper {

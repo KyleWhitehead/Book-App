@@ -1,4 +1,8 @@
-import { addBookToLibrary, getLibraryBooks } from "./libraryBooks";
+import {
+  addBookToLibrary,
+  getLibraryBooks,
+  removeBookFromLibrary,
+} from "./libraryBooks";
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -20,4 +24,16 @@ test("does not add the same book more than once", () => {
   addBookToLibrary(book);
 
   expect(getLibraryBooks()).toHaveLength(1);
+});
+
+test("removes a saved book without affecting other books", () => {
+  addBookToLibrary({ id: "book-1", title: "The Lean Startup" });
+  addBookToLibrary({ id: "book-2", title: "Atomic Habits" });
+
+  expect(removeBookFromLibrary("book-1")).toEqual([
+    { id: "book-2", title: "Atomic Habits", pages: null, read: false },
+  ]);
+  expect(getLibraryBooks()).toEqual([
+    { id: "book-2", title: "Atomic Habits", pages: null, read: false },
+  ]);
 });

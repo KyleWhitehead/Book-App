@@ -19,7 +19,11 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 
 import logo from "../../assets/logo.png";
-import { addBookToLibrary, getLibraryBooks } from "../../utils/libraryBooks";
+import {
+  addBookToLibrary,
+  getLibraryBooks,
+  removeBookFromLibrary,
+} from "../../utils/libraryBooks";
 import "./BookPage.css";
 
 const BookPage = () => {
@@ -61,14 +65,24 @@ const BookPage = () => {
     }
   }, [book, id]);
 
-  const handleAddToLibrary = () => {
+  const handleToggleLibrary = () => {
     try {
-      addBookToLibrary({ ...book, id });
-      setIsInLibrary(true);
+      if (isInLibrary) {
+        removeBookFromLibrary(id);
+        setIsInLibrary(false);
+      } else {
+        addBookToLibrary({ ...book, id });
+        setIsInLibrary(true);
+      }
+
       setLibraryError("");
     } catch (error) {
-      console.error("Error adding book to library:", error);
-      setLibraryError("Unable to add this book to your library.");
+      console.error("Error updating saved books:", error);
+      setLibraryError(
+        isInLibrary
+          ? "Unable to remove this book from your library."
+          : "Unable to add this book to your library.",
+      );
     }
   };
 
@@ -194,7 +208,7 @@ const BookPage = () => {
                   <button
                     type="button"
                     className="inner-book__bookmark"
-                    onClick={handleAddToLibrary}
+                    onClick={handleToggleLibrary}
                     aria-pressed={isInLibrary}
                   >
                     <div className="inner-book__bookmark--icon">
@@ -202,7 +216,7 @@ const BookPage = () => {
                     </div>
 
                     <div className="inner-book__bookmark--text">
-                      {isInLibrary ? "Added to My Library" : "Add title to My Library"}
+                      {isInLibrary ? "Remove from My Library" : "Add title to My Library"}
                     </div>
                   </button>
                   {libraryError && <p role="alert">{libraryError}</p>}

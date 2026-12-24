@@ -43,3 +43,21 @@ export const addBookToLibrary = (book) => {
 
   return updatedBooks;
 };
+
+export const removeBookFromLibrary = (bookId) => {
+  if (!bookId) {
+    throw new Error("A book ID is required to remove a book.");
+  }
+
+  const books = getLibraryBooks();
+  const updatedBooks = books.filter((book) => book.id !== bookId);
+
+  if (updatedBooks.length !== books.length) {
+    window.localStorage.setItem(
+      LIBRARY_STORAGE_KEY,
+      JSON.stringify(updatedBooks),
+    );
+  }
+
+  return updatedBooks;
+};

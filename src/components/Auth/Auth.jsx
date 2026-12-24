@@ -41,7 +41,7 @@ function Auth({isOpen, onClose}) {
                     className="btn guest__btn--wrapper"
                     onClick={() => {
                         onClose?.();
-                        navigate('/settings');
+                        navigate('/for-you');
                     }}
                 >
                     <figure className="guest__icon">
