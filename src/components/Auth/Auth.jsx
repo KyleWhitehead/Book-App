@@ -23,7 +23,7 @@ function Auth({isOpen, onClose}) {
       const { email, password } = event.currentTarget.elements;
       await signInWithEmailAndPassword(auth, email.value, password.value);
       onClose?.();
-      navigate('/settings');
+      navigate('/for-you');
     } catch (error) {
       setFormMessage(error.message);
     } finally {

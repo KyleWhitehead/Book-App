@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { signOut } from "firebase/auth";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import "./ForYou.css";
 import logo from "../../assets/logo.png";
 import { faGear } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Book from "../Book/Book";
+import Auth from "../../components/Auth/Auth";
 import filterBooks from "../../utils/filterBooks";
 import { auth } from "../../firebase/firebase";
 const ForYou = () => {
@@ -14,10 +14,19 @@ const ForYou = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [logoutError, setLogoutError] = useState("");
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const navigate = useNavigate();
+  const [user, setUser] = useState(auth.currentUser);
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
 
   const filteredBooks = filterBooks(books, searchTerm);
   const filteredSuggestedBooks = filterBooks(suggestedBooks, searchTerm);
+  const searchResults = Array.from(
+    new Map(
+      [...filteredBooks, ...filteredSuggestedBooks].map((book) => [
+        book.id,
+        book,
+      ]),
+    ).values(),
+  );
 
   const handleLogout = async () => {
     if (isLoggingOut) {
@@ -29,13 +38,28 @@ const ForYou = () => {
 
     try {
       await signOut(auth);
-      navigate("/settings");
     } catch (error) {
       setLogoutError(`Unable to log out: ${error.message}`);
     } finally {
       setIsLoggingOut(false);
     }
   };
+
+  const handleAuthAction = () => {
+    if (isLoggingOut) {
+      return;
+    }
+
+    if (user) {
+      handleLogout();
+      return;
+    }
+
+    setLogoutError("");
+    setIsAuthOpen(true);
+  };
+
+  useEffect(() => onAuthStateChanged(auth, setUser), []);
 
   useEffect(() => {
     fetch(
@@ -100,6 +124,36 @@ const ForYou = () => {
               </div>
               <div className="sidebar__toggle--btn"></div>
             </div>
+            {searchTerm.trim() && (
+              <div className="search__books--wrapper">
+                <div className="search__books--list">
+                  {searchResults.map((book) => (
+                    <a
+                      key={book.id}
+                      className="search__book--link"
+                      href={`/book/${book.id}`}
+                    >
+                      {book.imageLink && (
+                        <img
+                          className="search__book--image"
+                          src={book.imageLink}
+                          alt=""
+                        />
+                      )}
+                      <div className="search__book--details">
+                        <div className="search__book--title">{book.title}</div>
+                        <div className="search__book--author">{book.author}</div>
+                      </div>
+                    </a>
+                  ))}
+                  {searchResults.length === 0 && (
+                    <p className="search__books--empty" role="status">
+                      No books match your search.
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
         <div className="sidebar__overlay sidebar__overlay--hidden"></div>
@@ -228,11 +282,11 @@ const ForYou = () => {
                 role="button"
                 tabIndex={0}
                 aria-disabled={isLoggingOut}
-                onClick={handleLogout}
+                onClick={handleAuthAction}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
-                    handleLogout();
+                    handleAuthAction();
                   }
                 }}
               >
@@ -248,15 +302,25 @@ const ForYou = () => {
                     strokeWidth="2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    className="feather feather-log-out"
+                    className={user ? "feather feather-log-out" : "feather feather-log-in"}
                   >
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                    <polyline points="16 17 21 12 16 7"></polyline>
-                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                    {user ? (
+                      <>
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                      </>
+                    ) : (
+                      <>
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                        <polyline points="10 17 15 12 10 7"></polyline>
+                        <line x1="15" y1="12" x2="3" y2="12"></line>
+                      </>
+                    )}
                   </svg>
                 </div>
                 <div className="sidebar__link--text">
-                  {isLoggingOut ? "Logging out..." : "Logout"}
+                  {isLoggingOut ? "Logging out..." : user ? "Logout" : "Login"}
                 </div>
               </div>
               {logoutError && <p role="alert">{logoutError}</p>}
@@ -349,6 +413,7 @@ const ForYou = () => {
           </div>
         </div>
       </div>
+      <Auth isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
     </div>
   );
 };
