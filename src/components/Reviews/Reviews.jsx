@@ -1,8 +1,12 @@
-import React from "react";
+import React, { useState } from "react";
+import Auth from "../Auth/Auth";
 import "./Reviews.css";
 
 const Reviews = () => {
+  const [showAuth, setShowAuth] = useState(false);
+
   return (
+    <>
     <section className="reviews">
         <div className="row">
           <div className="container">
@@ -40,11 +44,19 @@ const Reviews = () => {
               </div>
             </div>
             <div className="reviews__btn--wrapper">
-              <button className="btn home__cta--btn">Login</button>
+              <button
+                type="button"
+                className="btn home__cta--btn"
+                onClick={() => setShowAuth(true)}
+              >
+                Login
+              </button>
             </div>
           </div>
         </div>
     </section>
+    <Auth isOpen={showAuth} onClose={() => setShowAuth(false)} />
+    </>
   );
 };
 

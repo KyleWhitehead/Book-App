@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '../../firebase/firebase';
+import google from '../../assets/google.png';
 import './Auth.css';
 
 function Auth({isOpen, onClose}) {
@@ -34,7 +35,7 @@ function Auth({isOpen, onClose}) {
     <div className="auth__wrapper">
         <div className="auth">
             <div className="auth__content">
-                <div className="auth__title">Login to Summarist</div>
+                <div className="auth__title">Log in to Summarist</div>
                 <button
                     type="button"
                     className="btn guest__btn--wrapper"
@@ -53,13 +54,13 @@ function Auth({isOpen, onClose}) {
                     </div>
                     <button className="btn google__btn--wrapper">
                         <figure className="google__icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-google"><path d="M21.35 11.1h-9.17v2.92h5.44c-.23 1.27-1.64 3.72-5.44 3.72-3.27 0-5.95-2.7-5.95-6s2.68-6 5.95-6c1.86 0 3.11.79 3.82 1.47l2.6-2.51C17.8 2.98 15.54 2 12.18 2c-5.52 0-10 4.48-10 10s4.48 10 10 10c5.77 0 9.6-4.06 9.6-9.77 0-.66-.07-1.17-.15-1.73z"></path></svg>
+                            <img src={google} alt="" />
                             </figure>
                             <div>Login with Google</div>
                     </button>
                     <div className="auth__seperator--text">or</div>
                     <form className="auth__main--form" onSubmit={handleSubmit}>
-                        <input placeholder="Email" 
+                        <input placeholder="Email Address"
                                type="email"
                                name="email"
                                autoComplete="email"
@@ -72,17 +73,16 @@ function Auth({isOpen, onClose}) {
                                required 
                         />
                         <button type="submit" disabled={isSubmitting}>
-                            {isSubmitting ? "Signing in..." : "Continue"}
+                            {isSubmitting ? "Signing in..." : "Login"}
                         </button>
                     </form>
                     {formMessage && <div role="status">{formMessage}</div>}
             </div>
             <div className="auth__forgot--password">Forgot your password?</div>
             <button className="auth__switch--btn">Don't have an account?</button>
-            <div className="auth__close--btn"
-                 onClick={onClose}>
+            <button type="button" className="auth__close--btn" aria-label="Close login" onClick={onClose}>
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-x"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-            </div>
+            </button>
         </div>
       
     </div>
