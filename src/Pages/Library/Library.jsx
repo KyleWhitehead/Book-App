@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from "react";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import "./Library.css";
 import logo from "../../assets/logo.png";
 import { faClock, faSearch, faStar } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Auth from "../../components/Auth/Auth";
 import filterBooks from "../../utils/filterBooks";
 import { getLibraryBooks } from "../../utils/libraryBooks";
+import { auth } from "../../firebase/firebase";
 
 const recommendedBookIds = [
   "18tro3gle2p",
@@ -13,6 +16,10 @@ const recommendedBookIds = [
 ];
 
 const Library = () => {
+  const [user, setUser] = useState(auth.currentUser);
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
   const [books, setBooks] = useState([]);
   const [savedBooks, setSavedBooks] = useState([]);
   const [savedBooksError, setSavedBooksError] = useState("");
@@ -21,6 +28,40 @@ const [loading, setLoading] = useState(true);
 const [error, setError] = useState(null);
 const filteredBooks = filterBooks(books, searchTerm);
 const filteredSavedBooks = filterBooks(savedBooks, searchTerm);
+
+useEffect(() => onAuthStateChanged(auth, setUser), []);
+
+const handleLogout = async () => {
+  if (isLoggingOut) {
+    return;
+  }
+
+  setIsLoggingOut(true);
+  setLogoutError("");
+
+  try {
+    await signOut(auth);
+  } catch (error) {
+    console.error("Error logging out:", error);
+    setLogoutError(`Unable to log out: ${error.message}`);
+  } finally {
+    setIsLoggingOut(false);
+  }
+};
+
+const handleAuthAction = () => {
+  if (isLoggingOut) {
+    return;
+  }
+
+  if (user) {
+    handleLogout();
+    return;
+  }
+
+  setLogoutError("");
+  setIsAuthOpen(true);
+};
 
 useEffect(() => {
   try {
@@ -230,7 +271,19 @@ useEffect(() => {
                   </div>
                   <div className="sidebar__link--text">Help &amp; Support</div>
                 </div>
-                <div className="sidebar__link--wrapper">
+                <div
+                  className="sidebar__link--wrapper"
+                  role="button"
+                  tabIndex={0}
+                  aria-disabled={isLoggingOut}
+                  onClick={handleAuthAction}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      handleAuthAction();
+                    }
+                  }}
+                >
                   <div className="sidebar__link--line "></div>
                   <div className="sidebar__icon--wrapper">
                     <svg
@@ -242,15 +295,29 @@ useEffect(() => {
                       stroke-linejoin="round"
                       height="1em"
                       width="1em"
+                      className={user ? "feather feather-log-out" : "feather feather-log-in"}
                       xmlns="http://www.w3.org/2000/svg"
                     >
-                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                      <polyline points="16 17 21 12 16 7"></polyline>
-                      <line x1="21" y1="12" x2="9" y2="12"></line>
+                      {user ? (
+                        <>
+                          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                          <polyline points="16 17 21 12 16 7"></polyline>
+                          <line x1="21" y1="12" x2="9" y2="12"></line>
+                        </>
+                      ) : (
+                        <>
+                          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                          <polyline points="10 17 15 12 10 7"></polyline>
+                          <line x1="15" y1="12" x2="3" y2="12"></line>
+                        </>
+                      )}
                     </svg>
                   </div>
-                  <div className="sidebar__link--text">Logout</div>
+                  <div className="sidebar__link--text">
+                    {isLoggingOut ? "Logging out..." : user ? "Logout" : "Login"}
+                  </div>
                 </div>
+                {logoutError && <p role="alert">{logoutError}</p>}
             </div>
           </div>
         </div>
@@ -413,6 +480,7 @@ useEffect(() => {
           </div>
         </div>
       </div>
+      <Auth isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
     </div>
   );
 };
