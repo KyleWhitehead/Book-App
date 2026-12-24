@@ -5,7 +5,7 @@ import logo from "../../assets/logo.png";
 import login from "../../assets/login.png";
 import { faSearch, faHome, faBook, faPencil, faGear, faQuestionCircle, faSignIn } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "../../firebase/firebase";
 
 
@@ -88,12 +88,12 @@ const Settings = () => {
                 </div>
                 <div className="sidebar__link--text">Help & Support</div>
               </div>
-              <div className="sidebar__link--wrapper">
+              <div className="sidebar__link--wrapper" onClick={() => (user ? signOut(auth) : setIsAuthOpen(true))}>
                 <div className="sidebar__link--line"></div>
                 <div className="sidebar__icon--wrapper">
                   <FontAwesomeIcon icon={faSignIn} />
                 </div>
-                <div className="sidebar__link--text">Login</div>
+                <div className="sidebar__link--text">{user ? 'Logout' : 'Login'}</div>
               </div>
             </div>
           </div>
