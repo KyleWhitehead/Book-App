@@ -1,10 +1,16 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import {
+  GoogleAuthProvider,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+} from "firebase/auth";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import Auth from "./Auth";
 
 jest.mock("firebase/auth", () => ({
+  GoogleAuthProvider: jest.fn(() => ({})),
   signInWithEmailAndPassword: jest.fn(),
+  signInWithPopup: jest.fn(),
 }));
 
 jest.mock("../../firebase/firebase", () => ({
@@ -36,5 +42,29 @@ test("navigates to For You after a successful email login", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Login" }));
 
   expect(await screen.findByText("For You page")).toBeInTheDocument();
+  expect(onClose).toHaveBeenCalled();
+});
+
+test("navigates to For You after a successful Google login", async () => {
+  signInWithPopup.mockResolvedValue({});
+  const onClose = jest.fn();
+
+  render(
+    <MemoryRouter initialEntries={["/settings"]}>
+      <Routes>
+        <Route
+          path="/settings"
+          element={<Auth isOpen onClose={onClose} />}
+        />
+        <Route path="/for-you" element={<div>For You page</div>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+
+  fireEvent.click(screen.getByRole("button", { name: "Login with Google" }));
+
+  expect(await screen.findByText("For You page")).toBeInTheDocument();
+  expect(signInWithPopup).toHaveBeenCalledWith({}, expect.any(Object));
+  expect(GoogleAuthProvider).toHaveBeenCalled();
   expect(onClose).toHaveBeenCalled();
 });

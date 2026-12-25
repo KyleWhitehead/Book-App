@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup } from 'firebase/auth';
 import { auth } from '../../firebase/firebase';
 import google from '../../assets/google.png';
 import './Auth.css';
@@ -33,13 +33,23 @@ function Auth({isOpen, onClose}) {
 
     const handleGuestLogin = async () => {
     try {
-      await signInWithEmailAndPassword(auth, "guest@example.com", "guest123");
+      await signInWithEmailAndPassword(auth, "guest@gmail.com", "guest123");
       onClose?.();
       navigate('/for-you');
     } catch (error) {
       setFormMessage(error.message);
     }
   };
+
+    const handleGoogleLogin = async () => {
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+        onClose?.();
+        navigate('/for-you');
+      } catch (error) {
+        setFormMessage(error.message);
+      }
+    };
 
   return (
     <div className="auth__wrapper">
@@ -59,7 +69,11 @@ function Auth({isOpen, onClose}) {
                     <div className="auth__seperator">
                         <div className="auth__seperator--text">or</div>
                     </div>
-                    <button className="btn google__btn--wrapper">
+                    <button
+                        type="button"
+                        className="btn google__btn--wrapper"
+                        onClick={handleGoogleLogin}
+                    >
                         <figure className="google__icon">
                             <img src={google} alt="" />
                             </figure>
