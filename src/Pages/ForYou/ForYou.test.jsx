@@ -70,3 +70,24 @@ test("stays on For You after logout and opens Auth when Login is clicked", async
     expect(screen.getByText("Auth modal")).toBeInTheDocument();
   });
 });
+
+test("opens the mobile navigation dialog and closes it with Escape", async () => {
+  render(
+    <MemoryRouter initialEntries={["/for-you"]}>
+      <Routes>
+        <Route path="/for-you" element={<ForYou />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+
+  fireEvent.click(screen.getByRole("button", { name: "Open navigation menu" }));
+
+  expect(
+    screen.getByRole("dialog", { name: "Navigation menu" }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Settings" })).toBeInTheDocument();
+
+  fireEvent.keyDown(document, { key: "Escape" });
+
+  expect(screen.queryByRole("dialog", { name: "Navigation menu" })).toBeNull();
+});

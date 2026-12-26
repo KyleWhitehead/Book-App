@@ -2,9 +2,16 @@ import React, { useEffect, useState } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import "./Library.css";
 import logo from "../../assets/logo.png";
-import { faClock, faSearch, faStar } from "@fortawesome/free-solid-svg-icons";
+import {
+  faBars,
+  faClock,
+  faSearch,
+  faStar,
+  faXmark,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Auth from "../../components/Auth/Auth";
+import useMobileSidebar from "../../hooks/useMobileSidebar";
 import filterBooks from "../../utils/filterBooks";
 import { getLibraryBooks } from "../../utils/libraryBooks";
 import { auth } from "../../firebase/firebase";
@@ -16,6 +23,12 @@ const recommendedBookIds = [
 ];
 
 const Library = () => {
+  const {
+    isOpen: isSidebarOpen,
+    open: openSidebar,
+    close: closeSidebar,
+    sidebarRef,
+  } = useMobileSidebar();
   const [user, setUser] = useState(auth.currentUser);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -123,14 +136,43 @@ useEffect(() => {
                   </div>
                 </div>
               </div>
-              <div className="sidebar__toggle--btn"></div>
+              <button
+                type="button"
+                className="sidebar__toggle--btn"
+                aria-label={isSidebarOpen ? "Close navigation menu" : "Open navigation menu"}
+                aria-expanded={isSidebarOpen}
+                aria-controls="mobile-sidebar"
+                onClick={openSidebar}
+              >
+                <FontAwesomeIcon icon={faBars} />
+              </button>
             </div>
           </div>
         </div>
-        <div className="sidebar__overlay sidebar__overlay--hidden"></div>
-        <div className="sidebar sidebar--closed">
+        <div
+          className={`sidebar__overlay ${isSidebarOpen ? "sidebar__overlay--visible" : "sidebar__overlay--hidden"}`}
+          aria-hidden={!isSidebarOpen}
+          onClick={closeSidebar}
+        ></div>
+        <div
+          id="mobile-sidebar"
+          ref={sidebarRef}
+          className={`sidebar sidebar--${isSidebarOpen ? "open" : "closed"}`}
+          role={isSidebarOpen ? "dialog" : "navigation"}
+          aria-label={isSidebarOpen ? "Navigation menu" : "Main navigation"}
+          aria-modal={isSidebarOpen ? "true" : undefined}
+          tabIndex={isSidebarOpen ? -1 : undefined}
+        >
           <div className="sidebar__logo">
             <img src={logo} alt="Logo" />
+            <button
+              type="button"
+              className="sidebar__close--btn"
+              aria-label="Close navigation menu"
+              onClick={closeSidebar}
+            >
+              <FontAwesomeIcon icon={faXmark} />
+            </button>
           </div>
           <div className="sidebar__wrapper">
             <div className="sidebar__top">

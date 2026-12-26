@@ -14,7 +14,7 @@ const ChoosePlan = () => {
           <div className="plan__header">
             <div className="plan__title">Get unlimited access to many amazing books to read</div>
             <div className="plan__sub--title">Turn ordinary moments into amazing learning opportunities</div>
-            <figure className="plan__image--mask">
+            <figure className="plan__img--mask">
               <img src={pricing} alt="Pricing plan illustration displayed in the plan header above the available subscription options"/>
               </figure>
           </div>
@@ -27,7 +27,8 @@ const ChoosePlan = () => {
                   <FontAwesomeIcon icon={faFile} />
                 </figure>
                 <div className="plan__features--text">
-                  <br>Key ideas in a few min</br>
+                  <strong>Key ideas in a few min</strong>
+                  <br />
                   with many books to read
                 </div>
               </div>
@@ -36,7 +37,8 @@ const ChoosePlan = () => {
                   <FontAwesomeIcon icon={faSeedling} />
                 </figure>
                 <div className="plan__features--text">
-                  <br>3 million</br>
+                  <strong>3 million</strong>
+                  <br />
                   people growing with Summarist everyday
                 </div>
               </div>
@@ -45,7 +47,8 @@ const ChoosePlan = () => {
                   <FontAwesomeIcon icon={faHandshake} />
                 </figure>
                 <div className="plan__features--text">
-                  <br>Precise recommendations</br>
+                  <strong>Precise recommendations</strong>
+                  <br />
                   collections curated by experts 
                 </div>
               </div>

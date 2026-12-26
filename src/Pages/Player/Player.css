@@ -136,11 +136,11 @@
     font-size: 14px;
 }
 
-.audio__progress-bar {
+.audio__progress--bar {
     border-radius: 8px;
     height: 4px;
     max-width: 300px;
-    width: 100;
+    width: 100%;
     cursor: pointer;
     outline: none;
 }

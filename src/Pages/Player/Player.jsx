@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import "./Player.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
+  faBars,
   faMagnifyingGlass,
   faHome,
   faBook,
@@ -15,10 +16,18 @@ import {
   faPlay,
   faRotateLeft,
   faRotateRight,
+  faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import logo from "../../assets/logo.png";
+import useMobileSidebar from "../../hooks/useMobileSidebar";
 
 const Player = () => {
+  const {
+    isOpen: isSidebarOpen,
+    open: openSidebar,
+    close: closeSidebar,
+    sidebarRef,
+  } = useMobileSidebar();
   const { id } = useParams();
   const [book, setBook] = useState(null);
   const audioRef = useRef(null);
@@ -103,14 +112,43 @@ const Player = () => {
                   </div>
                 </div>
               </div>
-              <div className="sidebar__toggle--btn"></div>
+              <button
+                type="button"
+                className="sidebar__toggle--btn"
+                aria-label={isSidebarOpen ? "Close navigation menu" : "Open navigation menu"}
+                aria-expanded={isSidebarOpen}
+                aria-controls="mobile-sidebar"
+                onClick={openSidebar}
+              >
+                <FontAwesomeIcon icon={faBars} />
+              </button>
             </div>
           </div>
         </div>
-        <div className="sidebar__overlay sidebar__overlay--hidden"></div>
-        <div className="sidebar sidebar--closed">
+        <div
+          className={`sidebar__overlay ${isSidebarOpen ? "sidebar__overlay--visible" : "sidebar__overlay--hidden"}`}
+          aria-hidden={!isSidebarOpen}
+          onClick={closeSidebar}
+        ></div>
+        <div
+          id="mobile-sidebar"
+          ref={sidebarRef}
+          className={`sidebar sidebar--${isSidebarOpen ? "open" : "closed"}`}
+          role={isSidebarOpen ? "dialog" : "navigation"}
+          aria-label={isSidebarOpen ? "Navigation menu" : "Main navigation"}
+          aria-modal={isSidebarOpen ? "true" : undefined}
+          tabIndex={isSidebarOpen ? -1 : undefined}
+        >
           <div className="sidebar__logo">
             <img src={logo} alt="Logo" />
+            <button
+              type="button"
+              className="sidebar__close--btn"
+              aria-label="Close navigation menu"
+              onClick={closeSidebar}
+            >
+              <FontAwesomeIcon icon={faXmark} />
+            </button>
           </div>
           <div className="sidebar__wrapper">
             <div className="sidebar__top">
