@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import {
   GoogleAuthProvider,
   signInWithEmailAndPassword,
@@ -67,4 +67,36 @@ test("navigates to For You after a successful Google login", async () => {
   expect(signInWithPopup).toHaveBeenCalledWith({}, expect.any(Object));
   expect(GoogleAuthProvider).toHaveBeenCalled();
   expect(onClose).toHaveBeenCalled();
+});
+
+test("calls onSuccess instead of navigating to For You when provided", async () => {
+  signInWithEmailAndPassword.mockResolvedValue({});
+  const onClose = jest.fn();
+  const onSuccess = jest.fn();
+
+  render(
+    <MemoryRouter initialEntries={["/book/book-1"]}>
+      <Routes>
+        <Route
+          path="/book/:id"
+          element={
+            <Auth isOpen onClose={onClose} onSuccess={onSuccess} />
+          }
+        />
+        <Route path="/for-you" element={<div>For You page</div>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+
+  fireEvent.change(screen.getByPlaceholderText("Email Address"), {
+    target: { value: "reader@example.com" },
+  });
+  fireEvent.change(screen.getByPlaceholderText("Password"), {
+    target: { value: "password123" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Login" }));
+
+  await waitFor(() => expect(onSuccess).toHaveBeenCalled());
+  expect(onClose).toHaveBeenCalled();
+  expect(screen.queryByText("For You page")).not.toBeInTheDocument();
 });

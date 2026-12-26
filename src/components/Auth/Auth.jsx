@@ -5,7 +5,7 @@ import { auth } from '../../firebase/firebase';
 import google from '../../assets/google.png';
 import './Auth.css';
 
-function Auth({isOpen, onClose}) {
+function Auth({isOpen, onClose, onSuccess}) {
   const navigate = useNavigate();
   const [formMessage, setFormMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -23,7 +23,11 @@ function Auth({isOpen, onClose}) {
       const { email, password } = event.currentTarget.elements;
       await signInWithEmailAndPassword(auth, email.value, password.value);
       onClose?.();
-      navigate('/for-you');
+      if (onSuccess) {
+        onSuccess();
+      } else {
+        navigate('/for-you');
+      }
     } catch (error) {
       setFormMessage(error.message);
     } finally {
@@ -35,7 +39,11 @@ function Auth({isOpen, onClose}) {
     try {
       await signInWithEmailAndPassword(auth, "guest@gmail.com", "guest123");
       onClose?.();
-      navigate('/for-you');
+      if (onSuccess) {
+        onSuccess();
+      } else {
+        navigate('/for-you');
+      }
     } catch (error) {
       setFormMessage(error.message);
     }
@@ -45,7 +53,11 @@ function Auth({isOpen, onClose}) {
       try {
         await signInWithPopup(auth, new GoogleAuthProvider());
         onClose?.();
-        navigate('/for-you');
+        if (onSuccess) {
+          onSuccess();
+        } else {
+          navigate('/for-you');
+        }
       } catch (error) {
         setFormMessage(error.message);
       }

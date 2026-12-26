@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { onAuthStateChanged } from "firebase/auth";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faMagnifyingGlass,
@@ -19,6 +20,8 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 
 import logo from "../../assets/logo.png";
+import Auth from "../../components/Auth/Auth";
+import { auth } from "../../firebase/firebase";
 import {
   addBookToLibrary,
   getLibraryBooks,
@@ -32,6 +35,10 @@ const BookPage = () => {
   const [book, setBook] = useState(null);
   const [isInLibrary, setIsInLibrary] = useState(false);
   const [libraryError, setLibraryError] = useState("");
+  const [user, setUser] = useState(auth.currentUser);
+  const [isAuthOpen, setIsAuthOpen] = useState(false);
+
+  useEffect(() => onAuthStateChanged(auth, setUser), []);
 
   useEffect(() => {
     const fetchBook = async () => {
@@ -84,6 +91,15 @@ const BookPage = () => {
           : "Unable to add this book to your library.",
       );
     }
+  };
+
+  const handleListen = () => {
+    if (!user) {
+      setIsAuthOpen(true);
+      return;
+    }
+
+    navigate(`/player/${id}`);
   };
 
   if (!book) {
@@ -194,7 +210,7 @@ const BookPage = () => {
                     <button
                       type="button"
                       className="inner-book__read--btn"
-                      onClick={() => navigate(`/player/${id}`)}
+                      onClick={handleListen}
                     >
                       <div className="inner-book__read--icon">
                         <FontAwesomeIcon icon={faMicrophone} />
@@ -347,6 +363,11 @@ const BookPage = () => {
           </div>
         </div>
       </div>
+      <Auth
+        isOpen={isAuthOpen}
+        onClose={() => setIsAuthOpen(false)}
+        onSuccess={() => navigate(`/player/${id}`)}
+      />
     </div>
   );
 };
