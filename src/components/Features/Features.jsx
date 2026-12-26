@@ -104,7 +104,7 @@ const Features = () => {
                   </div>
                 </div>
               </div>
-              <div className="statistics__content--details statistics__content--details-second">
+              <div className="statistics__content--details-second">
                 <div className="statistics__heading">Expand your learning</div>
                 <div className="statistics__heading">Accomplish your goals</div>
                 <div className="statistics__heading">

@@ -12,7 +12,6 @@ const Home = () => {
       <HomeNavbar />
       <Landing />
       <Features />
-      <Footer />
       <Reviews />
       <Numbers />
       <Footer />
