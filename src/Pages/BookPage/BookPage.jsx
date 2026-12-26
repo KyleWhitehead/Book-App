@@ -1,6 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faMagnifyingGlass,
@@ -37,6 +37,9 @@ const BookPage = () => {
   const [libraryError, setLibraryError] = useState("");
   const [user, setUser] = useState(auth.currentUser);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [continueToPlayerOnAuth, setContinueToPlayerOnAuth] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
 
   useEffect(() => onAuthStateChanged(auth, setUser), []);
 
@@ -95,11 +98,53 @@ const BookPage = () => {
 
   const handleListen = () => {
     if (!user) {
+      setContinueToPlayerOnAuth(true);
       setIsAuthOpen(true);
       return;
     }
 
     navigate(`/player/${id}`);
+  };
+
+  const handleLogout = async () => {
+    if (isLoggingOut) {
+      return;
+    }
+
+    setIsLoggingOut(true);
+    setLogoutError("");
+
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.error("Error logging out:", error);
+      setLogoutError(`Unable to log out: ${error.message}`);
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
+
+  const handleAuthAction = () => {
+    if (isLoggingOut) {
+      return;
+    }
+
+    if (user) {
+      handleLogout();
+      return;
+    }
+
+    setContinueToPlayerOnAuth(false);
+    setLogoutError("");
+    setIsAuthOpen(true);
+  };
+
+  const handleAuthSuccess = () => {
+    setIsAuthOpen(false);
+    if (continueToPlayerOnAuth) {
+      setContinueToPlayerOnAuth(false);
+      navigate(`/player/${id}`);
+    }
   };
 
   if (!book) {
@@ -351,22 +396,36 @@ const BookPage = () => {
               <div className="sidebar__link--text">Help & Support</div>
             </div>
 
-            <div className="sidebar__link--wrapper">
+            <div
+              className="sidebar__link--wrapper"
+              role="button"
+              tabIndex={0}
+              aria-disabled={isLoggingOut}
+              onClick={handleAuthAction}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  handleAuthAction();
+                }
+              }}
+            >
               <div className="sidebar__link--line"></div>
 
               <div className="sidebar__icon--wrapper">
                 <FontAwesomeIcon icon={faSignIn} />
               </div>
-
-              <div className="sidebar__link--text">Login</div>
+              <div className="sidebar__link--text">
+                {isLoggingOut ? "Logging out..." : user ? "Logout" : "Login"}
+              </div>
             </div>
+            {logoutError && <p role="alert">{logoutError}</p>}
           </div>
         </div>
       </div>
       <Auth
         isOpen={isAuthOpen}
         onClose={() => setIsAuthOpen(false)}
-        onSuccess={() => navigate(`/player/${id}`)}
+        onSuccess={handleAuthSuccess}
       />
     </div>
   );

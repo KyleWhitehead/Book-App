@@ -1,11 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import BookPage from "./BookPage";
 import { getLibraryBooks } from "../../utils/libraryBooks";
 
 jest.mock("firebase/auth", () => ({
   onAuthStateChanged: jest.fn(),
+  signOut: jest.fn(),
 }));
 
 jest.mock("../../firebase/firebase", () => ({
@@ -25,13 +26,16 @@ jest.mock("../../components/Auth/Auth", () => {
 });
 
 const originalFetch = global.fetch;
+let authStateListener;
 
 beforeEach(() => {
   window.localStorage.clear();
   onAuthStateChanged.mockImplementation((auth, callback) => {
+    authStateListener = callback;
     callback(globalThis.bookPageTestUser ?? null);
     return jest.fn();
   });
+  signOut.mockImplementation(async () => authStateListener(null));
   global.fetch = jest.fn().mockResolvedValue({
     json: jest.fn().mockResolvedValue({
       title: "The Lean Startup",
@@ -74,6 +78,40 @@ test("requires login before listening and continues to the selected book after l
   fireEvent.click(screen.getByRole("button", { name: "Complete login" }));
 
   expect(await screen.findByText("Selected book player")).toBeInTheDocument();
+});
+
+test("opens Auth from the sidebar Login action and stays on the book after login", async () => {
+  render(
+    <MemoryRouter initialEntries={["/book/book-1"]}>
+      <Routes>
+        <Route path="/book/:id" element={<BookPage />} />
+        <Route path="/player/:id" element={<div>Selected book player</div>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+
+  fireEvent.click(await screen.findByRole("button", { name: "Login" }));
+  fireEvent.click(screen.getByRole("button", { name: "Complete login" }));
+
+  expect(screen.queryByText("Selected book player")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Login" })).toBeInTheDocument();
+});
+
+test("logs out from the sidebar when the user is signed in", async () => {
+  globalThis.bookPageTestUser = { uid: "reader-1" };
+
+  render(
+    <MemoryRouter initialEntries={["/book/book-1"]}>
+      <Routes>
+        <Route path="/book/:id" element={<BookPage />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+
+  fireEvent.click(await screen.findByRole("button", { name: "Logout" }));
+
+  expect(signOut).toHaveBeenCalledTimes(1);
+  expect(await screen.findByRole("button", { name: "Login" })).toBeInTheDocument();
 });
 
 test("adds and removes a book from My Library using the bookmark button", async () => {
